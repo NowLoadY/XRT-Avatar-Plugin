@@ -12,13 +12,18 @@ namespace XrtAvatarPlugin.Presentation
     {
         private static readonly string[] PresetLabels = { "Horizontal", "Portrait", "Board" };
         public const string DefaultPreviewText = "The entrance is on the right.\nWe'll wait near the stairs.";
+        public const string Sketchbook = "sketchbook";
         private static bool showLayout;
 
         public static int ConfigureMaterial(Material material, string preset, int columns = 0)
         {
             if (columns == 0) columns = string.Equals(preset, "portrait", StringComparison.OrdinalIgnoreCase) ? 8 : 32;
             material.SetFloat("_Columns", columns);
-            bool board = string.Equals(preset, "board", StringComparison.OrdinalIgnoreCase);
+            bool book = preset == Sketchbook;
+            bool board = book || string.Equals(preset, "board", StringComparison.OrdinalIgnoreCase);
+            material.SetFloat("_Sketchbook", book ? 1 : 0);
+            if (book) material.EnableKeyword("_XRT_BOOK");
+            else material.DisableKeyword("_XRT_BOOK");
             material.SetFloat("_NaturalLayout", board ? 1 : 0);
             material.SetFloat("_HideWhenEmpty", board ? 0 : 1);
             material.SetColor("_Color", board ? new Color(.208f, .259f, .302f, 1) : Color.white);
@@ -34,10 +39,22 @@ namespace XrtAvatarPlugin.Presentation
             material.SetFloat("_FontSize", Mathf.Min((size.x - 2 * inset) / layoutColumns,
                 (size.y - 2 * inset) / (Mathf.CeilToInt(128f / layoutColumns) * 1.25f)));
             if (board) material.SetFloat("_FontSize", .08f);
+            if (book)
+            {
+                material.SetColor("_BackgroundColor", new Color(.997f, .987f, .971f, 1));
+                material.SetColor("_BorderColor", new Color(.18f, .21f, .32f, 1));
+                material.SetColor("_Color", new Color(.135f, .106f, .15f, 1));
+                material.SetFloat("_BorderWidth", 0);
+                material.SetFloat("_Padding", .052f);
+                material.SetFloat("_CornerRadius", .025f);
+                material.SetFloat("_FontSize", .055f);
+            }
             return columns;
         }
 
-        public static Vector3 Dimensions(string preset) => string.Equals(preset, "portrait", StringComparison.OrdinalIgnoreCase)
+        public static Vector3 Dimensions(string preset) => preset == Sketchbook
+            ? new Vector3(SketchbookMesh.Width, SketchbookMesh.Height, 1)
+            : string.Equals(preset, "portrait", StringComparison.OrdinalIgnoreCase)
             ? new Vector3(.24f, .60f, 1)
             : string.Equals(preset, "board", StringComparison.OrdinalIgnoreCase)
                 ? new Vector3(.28f, .28f * 2f / 3f, 1) : new Vector3(.64f, .10f, 1);
@@ -53,7 +70,7 @@ namespace XrtAvatarPlugin.Presentation
             Color outline = EditorGUILayout.ColorField("Outline", material.GetColor("_OutlineColor"));
             float outlineWidth = EditorGUILayout.Slider("Outline width (%)", material.GetFloat("_OutlineWidth") * 100, 0, 25);
             Color background = EditorGUILayout.ColorField("Background", material.GetColor("_BackgroundColor"));
-            Color border = EditorGUILayout.ColorField("Border", material.GetColor("_BorderColor"));
+            Color border = EditorGUILayout.ColorField(material.GetFloat("_Sketchbook") > .5f ? "Cover and border" : "Border", material.GetColor("_BorderColor"));
             float width = EditorGUILayout.Slider("Border width (%)", material.GetFloat("_BorderWidth") * 100, 0, 8);
             float padding = material.GetFloat("_Padding"), radius = material.GetFloat("_CornerRadius");
             float spacing = material.GetFloat("_CellAspect");
@@ -194,7 +211,7 @@ namespace XrtAvatarPlugin.Presentation
             }
         }
 
-        public static int DrawPresets(int selectedPreset)
+        public static int DrawPresets(int selectedPreset, bool sketchbook = false)
         {
             selectedPreset = Mathf.Clamp(selectedPreset, 0, PresetLabels.Length - 1);
             using (new EditorGUILayout.HorizontalScope())
@@ -217,11 +234,19 @@ namespace XrtAvatarPlugin.Presentation
                         float y = shape.y + 5 + row * 4;
                         Handles.DrawAAPolyLine(1, new Vector3(shape.x + 4, y), new Vector3(shape.xMax - 4, y));
                     }
-                    if (value == 2)
+                    if (value == 2 && sketchbook)
+                    {
+                        for (int ring = 0; ring < 7; ++ring)
+                        {
+                            float x = shape.x + 5 + ring * 5;
+                            Handles.DrawAAPolyLine(1.6f, new Vector3(x, shape.y - 2.5f), new Vector3(x, shape.y + 2.5f));
+                        }
+                    }
+                    else if (value == 2)
                         Handles.DrawAAPolyLine(1.5f, new Vector3(shape.x + 7, shape.yMax + 3),
                             new Vector3(shape.x + 12, shape.yMax - 2), new Vector3(shape.x + 18, shape.yMax + 3));
                     Handles.EndGUI();
-                    GUI.Label(new Rect(area.x, area.yMax - 23, area.width, 18), PresetLabels[value], labelStyle);
+                    GUI.Label(new Rect(area.x, area.yMax - 23, area.width, 18), value == 2 && sketchbook ? "Sketchbook" : PresetLabels[value], labelStyle);
                 }
             }
             return selectedPreset;
@@ -236,6 +261,7 @@ namespace XrtAvatarPlugin.Presentation
         private Material material;
         private Material sourceMaterial;
         private Mesh mesh;
+        private bool boundPages;
         private Texture cachedTexture;
         private string cachedPreset, cachedText;
         private Vector2 cachedRect;
@@ -273,7 +299,14 @@ namespace XrtAvatarPlugin.Presentation
                     return;
                 }
                 if (preview == null) preview = new PreviewRenderUtility();
-                if (mesh == null) mesh = CaptionAssets.CreateMesh();
+                bool book = installedMaterial == null ? preset == CaptionAuthoring.Sketchbook :
+                    installedMaterial.HasProperty("_Sketchbook") && installedMaterial.GetFloat("_Sketchbook") > .5f;
+                if (mesh == null || boundPages != book)
+                {
+                    if (mesh != null) UnityEngine.Object.DestroyImmediate(mesh);
+                    mesh = CaptionAssets.CreateMesh(book);
+                    boundPages = book;
+                }
                 if (material == null || sourceMaterial != installedMaterial)
                 {
                     if (material != null) UnityEngine.Object.DestroyImmediate(material);

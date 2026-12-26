@@ -15,6 +15,7 @@
     "installer": "XrtChilloutCaptionInstaller",
     "menu_path": "Tools/XRT-Avatar-Plugin/ChilloutVR/Caption Objects",
     "columns": "status.Columns",
+    "board_preset": "board",
     "preset_argument": "Presets[preset]",
     "object_controls": ""
   }

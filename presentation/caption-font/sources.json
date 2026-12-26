@@ -1,0 +1,192 @@
+{
+  "xiaolai": {
+    "font": "Xiaolai Regular",
+    "version": "Version 3.126",
+    "file": "Xiaolai-Regular.ttf",
+    "url": "https://github.com/lxgw/kose-font/releases/download/v3.126/Xiaolai-Regular.ttf",
+    "sha256": "e2f68daf0e72777a8cf58bc83de1b98634b251e537ddbfca24b0ae50d1802da2",
+    "licenseUrl": "https://raw.githubusercontent.com/lxgw/kose-font/v3.126/OFL.txt",
+    "licenseSha256": "0df7e09be4c2c850a48bd8beb9cd64b343aad49cd5d3f6cfb2ad2e3d28a56ca4"
+  },
+  "yozai": {
+    "font": "Yozai Medium",
+    "version": "Version 0.868",
+    "file": "Yozai-Medium.ttf",
+    "url": "https://github.com/lxgw/yozai-font/releases/download/v0.868/Yozai-Medium.ttf",
+    "sha256": "05f50f252b45197d0d6148a4abc3e37c7cd4cfdf03c955b57c25d53d924f835f",
+    "licenseUrl": "https://raw.githubusercontent.com/lxgw/yozai-font/v0.868/OFL.txt",
+    "licenseSha256": "86b3a0b5162848503241d80ea9a309a6459690ba7dc547940758a6a689a53b02"
+  },
+  "playpensans": {
+    "font": "Playpen Sans",
+    "version": "Version 2.000",
+    "file": "PlaypenSans[wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/playpensans/PlaypenSans%5Bwght%5D.ttf",
+    "sha256": "e083f9da8be210e08ea982ab510894641aab37590e70620d6db73f8de881ec4a",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/playpensans/OFL.txt",
+    "licenseSha256": "59440310cc2c539b53c835306f74ac8c01f1ece58bf4c65e556fca275b80a730",
+    "weight": 510
+  },
+  "gamjaflower": {
+    "font": "Gamja Flower",
+    "version": "Version 3.00",
+    "file": "GamjaFlower-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/gamjaflower/GamjaFlower-Regular.ttf",
+    "sha256": "ece32819ed58536355a49a095b0cdfdd3b8ef9081c5ed9ca1cef8f5d999ae1ac",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/gamjaflower/OFL.txt",
+    "licenseSha256": "39de3de5f1873f89bca4af37823ab22e28e88d0d8f7fe2f07e82e9e6e9bf7b70"
+  },
+  "notosansarmenian": {
+    "font": "Noto Sans Armenian",
+    "version": "Version 2.008",
+    "file": "NotoSansArmenian[wdth,wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansarmenian/NotoSansArmenian%5Bwdth%2Cwght%5D.ttf",
+    "sha256": "0870908d8318435a5daf1cd280ae15063f990cd9ad60f3e94c734ce9e1ffef71",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansarmenian/OFL.txt",
+    "licenseSha256": "0468358b316f69f405b55cadf8a8314e16e3610b8feaad96772bd5d968112d02"
+  },
+  "notosansarabic": {
+    "font": "Noto Sans Arabic",
+    "version": "Version 2.012",
+    "file": "NotoSansArabic[wdth,wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansarabic/NotoSansArabic%5Bwdth%2Cwght%5D.ttf",
+    "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansarabic/OFL.txt",
+    "licenseSha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96"
+  },
+  "notosanssyriac": {
+    "font": "Noto Sans Syriac",
+    "version": "Version 3.000",
+    "file": "NotoSansSyriac[wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanssyriac/NotoSansSyriac%5Bwght%5D.ttf",
+    "sha256": "775585cc3c12877115d588f70af3aa140c78cb440f9d42c98273bf05bed3f6b1",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanssyriac/OFL.txt",
+    "licenseSha256": "6442860dad2700aabece2ac7252680b1a5bfc0987cec1ca0c3d605ab8f0b7975"
+  },
+  "notosansdevanagari": {
+    "font": "Noto Sans Devanagari",
+    "version": "Version 2.007",
+    "file": "NotoSansDevanagari[wdth,wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansdevanagari/NotoSansDevanagari%5Bwdth%2Cwght%5D.ttf",
+    "sha256": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansdevanagari/OFL.txt",
+    "licenseSha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331"
+  },
+  "notoseriftibetan": {
+    "font": "Noto Serif Tibetan",
+    "version": "Version 2.103",
+    "file": "NotoSerifTibetan[wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notoseriftibetan/NotoSerifTibetan%5Bwght%5D.ttf",
+    "sha256": "060ec022b04c306de3f58d051fb0e1cf81a5b610c5910fbfc43bba154c057cda",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notoseriftibetan/OFL.txt",
+    "licenseSha256": "0077789fc3cb20f358278ba4c6437eb14ade97d4d3e3281eaa42853efcd9dc8b"
+  },
+  "notosansmyanmar": {
+    "font": "Noto Sans Myanmar",
+    "version": "Version 2.107",
+    "file": "NotoSansMyanmar[wdth,wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansmyanmar/NotoSansMyanmar%5Bwdth%2Cwght%5D.ttf",
+    "sha256": "7abbbfbe2514105d7ce94937aee3feb2ba89b73a256c8b77b5866bd9b83e32ec",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansmyanmar/OFL.txt",
+    "licenseSha256": "246a75859267af7da466823969d2e2b407ed8455ee5f74f4c8d63d8783be9b57"
+  },
+  "notosansethiopic": {
+    "font": "Noto Sans Ethiopic",
+    "version": "Version 2.102",
+    "file": "NotoSansEthiopic[wdth,wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansethiopic/NotoSansEthiopic%5Bwdth%2Cwght%5D.ttf",
+    "sha256": "0dbccc00b22d180ebd6a4bd8a733918a29e709fa6798023adc3e6cd40da65077",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansethiopic/OFL.txt",
+    "licenseSha256": "72606b23f312cb25973958f2892d4d2c2012deabadbf0f763232624a9649fc69"
+  },
+  "notosanscanadianaboriginal": {
+    "font": "Noto Sans Canadian Aboriginal",
+    "version": "Version 2.004",
+    "file": "NotoSansCanadianAboriginal[wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanscanadianaboriginal/NotoSansCanadianAboriginal%5Bwght%5D.ttf",
+    "sha256": "81b0f7e7ca48b28e343bb6a523a066743acedfbb29f374cbe4501e6d5f08f7af",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanscanadianaboriginal/OFL.txt",
+    "licenseSha256": "507cc466e43d021662b9e9320a55a81798d293ed6a4a80c8d519f917bd90fdeb"
+  },
+  "notosanskhmer": {
+    "font": "Noto Sans Khmer",
+    "version": "Version 2.004",
+    "file": "NotoSansKhmer[wdth,wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanskhmer/NotoSansKhmer%5Bwdth%2Cwght%5D.ttf",
+    "sha256": "f37a8431a0c5d5ed2f81a767417546aca576a81fb7eff9c924d46aecf828f2ca",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanskhmer/OFL.txt",
+    "licenseSha256": "be0407f060aea48787ff9e75d8d3aedef70aef113b3ce9aca26fdaacd10b1870"
+  },
+  "notosansmongolian": {
+    "font": "Noto Sans Mongolian",
+    "version": "Version 3.103",
+    "file": "NotoSansMongolian-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansmongolian/NotoSansMongolian-Regular.ttf",
+    "sha256": "caea465b44ff4a2c0ab7bc4a2da4abcb1cf10658d70c5e49f08c9e07ae589c3a",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansmongolian/OFL.txt",
+    "licenseSha256": "dbaad9386f1579930e60139d1cf36913da6c45f032433798bb8bf2e5912c8467"
+  },
+  "notosanscoptic": {
+    "font": "Noto Sans Coptic",
+    "version": "Version 2.004",
+    "file": "NotoSansCoptic-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanscoptic/NotoSansCoptic-Regular.ttf",
+    "sha256": "51990af1bb0df7be8bfe98fda97769cecfa36eee15381e5504df400276abd735",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanscoptic/OFL.txt",
+    "licenseSha256": "322570ceef6e9935b2422470682e42481903eb444fc416455c32c2c3c888c78c"
+  },
+  "notosansduployan": {
+    "font": "Noto Sans Duployan",
+    "version": "Version 3.002",
+    "file": "NotoSansDuployan-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansduployan/NotoSansDuployan-Regular.ttf",
+    "sha256": "2510875cbe4b602f90446e185b25eff1dc600acbc37e8a7a46bbf352603373be",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansduployan/OFL.txt",
+    "licenseSha256": "b1b12c372165b0a2cf7533c7fa8b6568b8981d2e207a15d7bf631bd1910c4fe0"
+  },
+  "notosanslisu": {
+    "font": "Noto Sans Lisu",
+    "version": "Version 2.102",
+    "file": "NotoSansLisu[wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanslisu/NotoSansLisu%5Bwght%5D.ttf",
+    "sha256": "669592efd358c495000ae79201dbec736d877d04fabf4dfc4dfb887cd9eeac40",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanslisu/OFL.txt",
+    "licenseSha256": "1f65bfdc26d6bd6e57249c60a86ea355761fb9150694e50206175d3fa8d3c166"
+  },
+  "notosansvai": {
+    "font": "Noto Sans Vai",
+    "version": "Version 2.001",
+    "file": "NotoSansVai-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansvai/NotoSansVai-Regular.ttf",
+    "sha256": "1ee63dafc2d2a71c42d7bb06259ae1728d8fd155bc752254a1cc5a7002e13a8d",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansvai/OFL.txt",
+    "licenseSha256": "765206100bc8ad011be3a0976323394c28f335c69c49de152c3bd8bd27cdb803"
+  },
+  "notosansbamum": {
+    "font": "Noto Sans Bamum",
+    "version": "Version 2.002",
+    "file": "NotoSansBamum[wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansbamum/NotoSansBamum%5Bwght%5D.ttf",
+    "sha256": "ac9c498f2030192040e2c5541302ed428a81184ff4635faacd32417a58d83e53",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosansbamum/OFL.txt",
+    "licenseSha256": "3dd4cce0a3d3405f7b690bc10bc2c78f2d2feb448c8f88b604bed2f33892d892"
+  },
+  "notosanssaurashtra": {
+    "font": "Noto Sans Saurashtra",
+    "version": "Version 2.002",
+    "file": "NotoSansSaurashtra-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanssaurashtra/NotoSansSaurashtra-Regular.ttf",
+    "sha256": "d2df88b4e293636d04c363b13dc5c6f88fca0e9a3b6fece52f12c11d77e9e566",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanssaurashtra/OFL.txt",
+    "licenseSha256": "aef66e1a5ca98031d65b2284c24de0e66158703fe84a0bf339ac600c8e355c1a"
+  },
+  "notosanscham": {
+    "font": "Noto Sans Cham",
+    "version": "Version 2.005",
+    "file": "NotoSansCham[wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanscham/NotoSansCham%5Bwght%5D.ttf",
+    "sha256": "0b4db93cffadd22de4668cdf8238725f0eedf5c2fcbf89a36bb24ccc82a1d889",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanscham/OFL.txt",
+    "licenseSha256": "dcbc971844d8db052a5fe3adfb8bce4e56788986fee96f9c7bfbf56ef519b9c9"
+  }
+}

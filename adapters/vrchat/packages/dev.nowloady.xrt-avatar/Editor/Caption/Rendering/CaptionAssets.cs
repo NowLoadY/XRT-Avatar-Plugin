@@ -30,8 +30,9 @@ namespace XrtAvatarPlugin.Presentation
         }
 
         /// <summary>One renderer and material; UV1 identifies each glyph for vertex layout.</summary>
-        public static Mesh CreateMesh()
+        public static Mesh CreateMesh(bool sketchbook = false)
         {
+            if (sketchbook) return SketchbookMesh.Create();
             const int quads = SlotCount + 1;
             var vertices = new Vector3[quads * 4];
             var uv = new Vector2[vertices.Length];

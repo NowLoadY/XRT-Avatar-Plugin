@@ -9,7 +9,7 @@ namespace $namespace
 {
     internal sealed class $window : EditorWindow
     {
-        private static readonly string[] Presets = { "horizontal", "portrait", "board" };
+        private static readonly string[] Presets = { "horizontal", "portrait", "$board_preset" };
         [SerializeField] private $avatar_type avatar;
         [SerializeField] private Transform attachment;
         [SerializeField] private int preset = 2;
@@ -105,7 +105,7 @@ namespace $namespace
                 GUILayout.Label("New object", EditorStyles.miniLabel);
                 attachment = (Transform)EditorGUILayout.ObjectField("Attach to", attachment, typeof(Transform), true);
                 GUILayout.Space(8);
-                preset = CaptionAuthoring.DrawPresets(preset);
+                preset = CaptionAuthoring.DrawPresets(preset, Presets[2] == CaptionAuthoring.Sketchbook);
                 var renderer = CaptionAuthoring.DrawObjectPicker(status.Renderers, ref selectedObject);
                 DrawActions(renderer);
 $object_controls                GUILayout.Space(8);

@@ -105,7 +105,7 @@ namespace XrtAvatarPlugin.ChilloutVR.Editor
                 GUILayout.Label("New object", EditorStyles.miniLabel);
                 attachment = (Transform)EditorGUILayout.ObjectField("Attach to", attachment, typeof(Transform), true);
                 GUILayout.Space(8);
-                preset = CaptionAuthoring.DrawPresets(preset);
+                preset = CaptionAuthoring.DrawPresets(preset, Presets[2] == CaptionAuthoring.Sketchbook);
                 var renderer = CaptionAuthoring.DrawObjectPicker(status.Renderers, ref selectedObject);
                 DrawActions(renderer);
                 GUILayout.Space(8);

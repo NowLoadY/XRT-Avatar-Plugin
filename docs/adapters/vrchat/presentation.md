@@ -22,9 +22,10 @@ continues to own translation intent and runtime status.
 
 ## Display
 
-Each text object uses the shared 128-glyph mesh and material. Horizontal and Board
-receive four source rows; Portrait receives sixteen. Horizontal and Portrait are
-transparent by default; Board has a background, border and natural text fitting.
+Each text object uses a single mesh and material for up to 128 glyphs.
+Horizontal and Sketchbook receive four source rows. Portrait receives sixteen.
+Horizontal and Portrait are transparent by default. Sketchbook fits the text
+below the binding on a 23 × 15 cm page. Existing flat boards retain their shape.
 Resize X/Y to change the text area, or scale XYZ uniformly to enlarge the whole display.
 Appearance controls edit each object's material. Objects mirror one receiver and layout
 without adding synchronized parameters; each retains its own editable mesh,
@@ -97,7 +98,9 @@ menu controls, animator additions and customized objects remain. Remove caption
 objects before their translation menu.
 
 Handheld effects belong to individual text objects and always attach to the
-humanoid left hand. Alignment uses the current surface placement and dimensions
+humanoid left hand. An untouched Sketchbook on the avatar root or left hand
+snaps to the palm on first attachment. Manually placed captions keep their pose.
+Alignment uses the current surface placement and dimensions
 at installation and build time. Removal restores the prior parent while keeping
 the surface's world placement, and removes only the recorded effect.
 

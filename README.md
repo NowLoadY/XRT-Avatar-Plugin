@@ -40,7 +40,10 @@ with your game, plugin version and the step that failed.
 ## Acknowledgments
 
 [VRCBitmapLed](https://github.com/lolosiax/VRCBitmapLed) by 洛洛希雅Lolosia inspired
-the text buffer and parameter synchronization. Caption fonts use [Noto](https://github.com/notofonts/noto-cjk).
+the text buffer and parameter synchronization. Unity captions use [XRT Crayon](docs/unity-caption-rendering.md#font-resources),
+based on [Xiaolai](https://github.com/lxgw/kose-font), [Yozai](https://github.com/lxgw/yozai-font),
+[Playpen Sans](https://github.com/TypeTogether/Playpen-Sans), [Gamja Flower](https://github.com/googlefonts/gamjaflower)
+and [Noto](https://github.com/notofonts). Overte uses Noto Sans CJK.
 [BigTalk ConversationStarters](https://github.com/Gogogadgetjustice/bigwalkmods/tree/main/The%20Mods/ConversationStarters)
 demonstrated Big Walk's native chat integration.
 

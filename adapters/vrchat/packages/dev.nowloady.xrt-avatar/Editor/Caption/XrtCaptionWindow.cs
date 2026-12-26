@@ -9,7 +9,7 @@ namespace XrtAvatarPlugin.Editor
 {
     internal sealed class XrtCaptionWindow : EditorWindow
     {
-        private static readonly string[] Presets = { "horizontal", "portrait", "board" };
+        private static readonly string[] Presets = { "horizontal", "portrait", "sketchbook" };
         [SerializeField] private VRCAvatarDescriptor avatar;
         [SerializeField] private Transform attachment;
         [SerializeField] private int preset = 2;
@@ -105,7 +105,7 @@ namespace XrtAvatarPlugin.Editor
                 GUILayout.Label("New object", EditorStyles.miniLabel);
                 attachment = (Transform)EditorGUILayout.ObjectField("Attach to", attachment, typeof(Transform), true);
                 GUILayout.Space(8);
-                preset = CaptionAuthoring.DrawPresets(preset);
+                preset = CaptionAuthoring.DrawPresets(preset, Presets[2] == CaptionAuthoring.Sketchbook);
                 var renderer = CaptionAuthoring.DrawObjectPicker(status.Renderers, ref selectedObject);
                 DrawActions(renderer);
                 XrtCaptionHandheld.Draw(avatar, renderer, status.Record, Run);

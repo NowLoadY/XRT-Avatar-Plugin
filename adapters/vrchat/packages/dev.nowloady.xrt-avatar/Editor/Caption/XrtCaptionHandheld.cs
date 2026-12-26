@@ -6,6 +6,7 @@ using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using VRC.Dynamics;
+using XrtAvatarPlugin.Presentation;
 using VRC.SDK3.Avatars.Components;
 using VRC.SDK3.Dynamics.Constraint.Components;
 using VRC.SDK3.Dynamics.Contact.Components;
@@ -71,7 +72,14 @@ namespace XrtAvatarPlugin.Editor
             };
             var carry = Create("XRT Left Hand " + token.Substring(0, 8), left);
             carry.position = PalmCenter(animator, true);
-            carry.rotation = surface.rotation;
+            // Only snap a freshly created default book. A manually placed object
+            // keeps its own pose on both first attachment and reattachment.
+            bool fitBook = IsBook(renderer) &&
+                (surface.parent == avatar.transform || surface.parent == left) &&
+                surface.localPosition == XrtCaptionInstaller.InitialPosition(avatar, surface.parent) &&
+                surface.localRotation == XrtCaptionInstaller.InitialRotation(avatar, surface.parent, true) &&
+                surface.localScale == CaptionAuthoring.Dimensions(CaptionAuthoring.Sketchbook);
+            carry.rotation = fitBook ? avatar.transform.rotation * Quaternion.Euler(12, 180, 0) : surface.rotation;
             var stable = Undo.AddComponent<VRCRotationConstraint>(carry.gameObject);
             stable.Sources.Add(new VRCConstraintSource(avatar.transform, 1));
             stable.RotationAtRest = carry.localEulerAngles;
@@ -111,11 +119,28 @@ namespace XrtAvatarPlugin.Editor
 
             // Keep the user's surface transform, dimensions and material settings.
             Undo.SetTransformParent(surface, aimTransform, ActionName);
+            if (fitBook) FitSketchbook(surface);
             held.carry = Remember(avatar, carry);
             held.aim = Remember(avatar, aimTransform);
             held.rightGrip = Remember(avatar, rightGrip);
             item.handheld = held;
             BuildAlignment(record.installedController, held, aimTransform, avatar.transform);
+        }
+
+        private static bool IsBook(MeshRenderer renderer) => renderer.sharedMaterial != null &&
+            renderer.sharedMaterial.HasProperty("_Sketchbook") && renderer.sharedMaterial.GetFloat("_Sketchbook") > .5f;
+
+        private static void FitSketchbook(Transform surface)
+        {
+            // Set the initial paper size and lower left grip in metres even
+            // when the hand inherits a non-unit armature import scale.
+            var parent = surface.parent;
+            var size = CaptionAuthoring.Dimensions(CaptionAuthoring.Sketchbook);
+            float factor = 1 / Mathf.Max(parent.TransformVector(Vector3.up).magnitude, .0001f);
+            Undo.RecordObject(surface, ActionName);
+            surface.localScale = size * factor;
+            surface.SetLocalPositionAndRotation(new Vector3(-size.x * .45f, size.y * .19f, -.009f) * factor,
+                Quaternion.identity);
         }
 
         internal static void Refresh(VRCAvatarDescriptor avatar, Record.TextObject item, MeshRenderer renderer, bool authoring)
@@ -144,8 +169,11 @@ namespace XrtAvatarPlugin.Editor
 
             var mesh = renderer.GetComponent<MeshFilter>()?.sharedMesh;
             var bounds = mesh == null ? new Bounds(Vector3.zero, Vector3.one) : mesh.bounds;
-            float oppositeEdge = renderer.transform.InverseTransformPoint(carry.position).x > bounds.center.x ? -1 : 1;
+            Vector3 grip = renderer.transform.InverseTransformPoint(carry.position);
+            float oppositeEdge = grip.x > bounds.center.x ? -1 : 1;
             Vector3 edge = bounds.center + Vector3.right * (bounds.extents.x * oppositeEdge);
+            // Aim between the two palms, keeping the rings out of the grip bounds.
+            if (IsBook(renderer)) edge = new Vector3(oppositeEdge * .45f, Mathf.Clamp(grip.y, -.5f, .5f), 0);
             Vector3 reach = aimTransform.InverseTransformPoint(renderer.transform.TransformPoint(edge));
             Vector3 axis = reach.sqrMagnitude < .000001f ? Vector3.left : reach.normalized;
             Vector3 up = Vector3.ProjectOnPlane(aimTransform.InverseTransformDirection(renderer.transform.forward), axis);

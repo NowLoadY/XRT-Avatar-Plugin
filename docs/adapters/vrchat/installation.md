@@ -29,20 +29,22 @@ For a manual install, import the VRChat `.unitypackage` from the
 ## Add captions
 
 1. Open **Tools → XRT-Avatar-Plugin → Caption Objects** and select your avatar.
-2. Choose **Attach to**, then click **+**. The default **Board** is a 3:2 panel,
-   0.28 m wide, with a background and border. **Horizontal** and **Portrait** are transparent alternatives.
+2. Choose **Attach to**, then click **+**. The default **Sketchbook** is a
+   23 × 15 cm landscape notebook with a 9 mm paper block and 12 wire loops.
+   **Horizontal** and **Portrait** are transparent alternatives.
 3. Move and rotate in the Scene view. Resize X/Y to change the text area.
-   Board automatically fits and balances the text; **Max text size** limits its size.
-   Use **Appearance** for text size, colors, outline and border width; **Layout**
+   Sketchbook fits and balances text below the binding. **Max text size** limits its size.
+   Use **Appearance** for text size, ink, page and cover colors. **Layout**
    adjusts natural layout, line spacing, padding and rounded corners.
-   Board stays visible without text; enable **Layout → Hide when empty** to hide it instead.
+   The book stays visible without text unless you enable **Layout → Hide when empty**.
 4. Save, then upload for PC through **VRChat SDK → Show Control Panel → Builder**.
    Wear the uploaded avatar. [First upload](https://creators.vrchat.com/avatars/creating-your-first-avatar/).
 
-For a handheld board, select the caption and enable **Hold in left hand**.
-It keeps your placement and size; move, rotate or resize the caption as usual.
-The right hand aligns the board when close. Turn the option off to remove the
-effect and keep the board. A humanoid avatar with both hands is required.
+For a handheld book, attach it to the avatar root or left hand and enable
+**Hold in left hand** before moving it. XRT places the lower left part of the
+page in the palm. If you already adjusted the transform, XRT keeps your placement
+and size. Move the right hand near the other edge to align the book. Turning
+the option off keeps the book. A humanoid avatar with both hands is required.
 
 The **XRT → Caption panel** switch shows or hides all in-game caption panels.
 It starts off and remembers your choice. **Translation** separately starts or stops translation.

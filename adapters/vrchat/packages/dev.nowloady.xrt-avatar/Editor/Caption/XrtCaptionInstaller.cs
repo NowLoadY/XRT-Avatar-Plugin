@@ -157,23 +157,29 @@ namespace XrtAvatarPlugin.Editor
             }
         }
 
+        internal static Vector3 InitialPosition(VRCAvatarDescriptor avatar, Transform parent) =>
+            parent == avatar.transform ? new Vector3(0, Mathf.Max(.5f, avatar.ViewPosition.y * .65f), .3f) : Vector3.zero;
+
+        internal static Quaternion InitialRotation(VRCAvatarDescriptor avatar, Transform parent, bool book) =>
+            book && parent == avatar.transform ? Quaternion.Euler(0, 180, 0) : Quaternion.identity;
+
         private static MeshRenderer CreateObject(VRCAvatarDescriptor avatar, Transform parent,
             Preset preset, int columns, string folder)
         {
             var material = CaptionAssets.CreateMaterial();
-            CaptionAuthoring.ConfigureMaterial(material, preset.ToString(), columns);
+            string style = preset == Preset.Board ? CaptionAuthoring.Sketchbook : preset.ToString();
+            CaptionAuthoring.ConfigureMaterial(material, style, columns);
             CaptionAuthoring.SetPreview(material, CaptionAuthoring.DefaultPreviewText, columns);
             Save(material, folder + "/Caption.mat");
-            var mesh = CaptionAssets.CreateMesh();
+            var mesh = CaptionAssets.CreateMesh(preset == Preset.Board);
             Save(mesh, folder + "/Caption.asset");
             var text = new GameObject("XRT Caption");
             Undo.RegisterCreatedObjectUndo(text, "Add XRT Caption");
             Undo.SetTransformParent(text.transform, parent, "Attach XRT Caption");
             GameObjectUtility.EnsureUniqueNameForSibling(text);
-            text.transform.localPosition = parent == avatar.transform
-                ? new Vector3(0, Mathf.Max(0.5f, avatar.ViewPosition.y * 0.65f), 0.3f) : Vector3.zero;
-            text.transform.localRotation = Quaternion.identity;
-            text.transform.localScale = CaptionAuthoring.Dimensions(preset.ToString());
+            text.transform.localPosition = InitialPosition(avatar, parent);
+            text.transform.localRotation = InitialRotation(avatar, parent, preset == Preset.Board);
+            text.transform.localScale = CaptionAuthoring.Dimensions(style);
             Undo.AddComponent<MeshFilter>(text).sharedMesh = mesh;
             var renderer = Undo.AddComponent<MeshRenderer>(text);
             renderer.sharedMaterial = material;

@@ -118,8 +118,8 @@ other viewers can load the same resource. Changing an existing object's font is
 an authoring action, never a caption update.
 
 [`font.json`](../../../adapters/overte/fonts/font.json) records exact coverage,
-atlas dimensions, GPU bytes and source/output hashes. The build uses the shared
-font repertoire in `tools/build_caption_font.py`. To regenerate with
+atlas dimensions, GPU bytes and source/output hashes. The native build keeps its own
+Noto repertoire and license in `adapters/overte/fonts/`. To regenerate with
 [msdf-atlas-gen 1.4](https://github.com/Chlumsky/msdf-atlas-gen/tree/v1.4):
 
 ```sh

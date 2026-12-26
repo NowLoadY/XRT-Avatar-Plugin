@@ -18,6 +18,7 @@ Shader "XRT/Avatar Caption"
         _Padding ("Padding", Range(0, 0.2)) = 0.035
         _CornerRadius ("Corner radius", Range(0, 0.2)) = 0.035
         [Toggle] _HideWhenEmpty ("Hide when empty", Float) = 1
+        [HideInInspector] _Sketchbook ("Bound pages", Float) = 0
         // bytes:start
         [HideInInspector] _Byte0 ("Byte 0", Float) = 0
         [HideInInspector] _Byte1 ("Byte 1", Float) = 0
@@ -281,7 +282,7 @@ Shader "XRT/Avatar Caption"
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" }
         Cull Off
-        ZWrite Off
+        ZWrite [_Sketchbook]
         Blend One OneMinusSrcAlpha
         Pass
         {
@@ -289,9 +290,11 @@ Shader "XRT/Avatar Caption"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.5
+            #pragma shader_feature_local _XRT_BOOK
             #include "UnityCG.cginc"
             sampler2D _Atlas, _GlyphMap;
             float4 _Color, _OutlineColor, _BackgroundColor, _BorderColor;
+            float _Sketchbook;
             float _Columns, _CellAspect, _Padding, _CornerRadius, _HideWhenEmpty, _BorderWidth, _FontSize, _OutlineWidth, _NaturalLayout;
             #include "XrtCaptionBytes.hlsl"
             struct appdata
@@ -309,30 +312,87 @@ Shader "XRT/Avatar Caption"
                 float visible : TEXCOORD2;
                 float2 size : TEXCOORD3;
                 float2 boardUV : TEXCOORD4;
+                float3 ring : TEXCOORD5;
+                float3 eye : TEXCOORD6;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
-            float3 Lookup(float2 bytes)
+            float3 Lookup(float code)
             {
-                bytes = floor(clamp(bytes, 0, 255) + 0.5);
+                float high = floor(code / 256);
+                float2 bytes = float2(high, code - high * 256);
                 float2 mapUV = float2((bytes.y + 0.5) / 256, 1 - (bytes.x + 0.5) / 256);
                 float3 entry = tex2Dlod(_GlyphMap, float4(mapUV, 0, 0)).rgb;
                 float2 address = floor(entry.rg * 255 + 0.5);
-                return float3(address.x * 256 + address.y, entry.b, 0);
+                // R uses six address bits and two bits for groups of three
+                // contextual alternates. Every form shares its base advance.
+                return float3(fmod(address.x, 64) * 256 + address.y, entry.b, floor(address.x / 64) * 3);
+            }
+            float2 GlyphCell(float3 glyph, uint slot)
+            {
+                float cell = glyph.x + fmod(slot + glyph.x, 1 + glyph.z);
+                return float2(fmod(cell, 128), floor(cell / 128));
             }
             float CodeAt(int index)
             {
                 float2 bytes = XrtReadCell(index);
                 return floor(bytes.x + 0.5) * 256 + floor(bytes.y + 0.5);
             }
+            // Every stop in the reference list now has its own source outline.
+            bool IsFullStop(float code)
+            {
+                return code == 0x002E || code == 0x3002 || code == 0xFF0E || code == 0xFF61 ||
+                    code == 0xFE12 || code == 0xFE52 || code == 0x0589 || code == 0x06D4 ||
+                    code == 0x0701 || code == 0x0702 || code == 0x0964 || code == 0x0965 ||
+                    code == 0x0F0D || code == 0x104B || code == 0x1362 || code == 0x166E ||
+                    code == 0x17D4 || code == 0x1803 || code == 0x1809 || code == 0x2CF9 ||
+                    code == 0x2CFE || code == 0x2E3C || code == 0xA4FF || code == 0xA60E ||
+                    code == 0xA6F3 || code == 0xA8CE || code == 0xA8CF ||
+                    code == 0xAA5D || code == 0xAA5E || code == 0xAA5F;
+            }
+            bool IsBlank(float code)
+            {
+                return code <= 32 || code == 0xA0 || (code >= 0x2000 && code <= 0x200F) ||
+                    code == 0x202F || code == 0x3000 || code == 0xFEFF;
+            }
+            // Each source row can be a different translation. Trim before
+            // measuring it, independently of the surface's visual word wrapping.
+            bool ReadCaption(int columns, out float codes[128])
+            {
+                [loop] for (int i = 0; i < 128; ++i) codes[i] = CodeAt(i);
+                bool anyText = false;
+                [loop] for (int start = 0; start < 128; start += columns)
+                {
+                    [loop] for (int i = min(start + columns, 128) - 1; i >= start; --i)
+                    {
+                        float code = codes[i];
+                        // Preserve typed ellipses. Only trim a suffix, never
+                        // replace a sentence separator with a lookalike glyph.
+                        bool repeatedDot = code == 46 && i > 0 && codes[max(0, i - 1)] == 46;
+                        if (IsBlank(code) || (IsFullStop(code) && !repeatedDot))
+                            codes[i] = 0;
+                        else
+                        {
+                            anyText = true;
+                            break;
+                        }
+                    }
+                }
+                return anyText;
+            }
             bool IsWord(float code)
             {
+                // Keep the atlas's Latin, Greek and Cyrillic letters together
+                // in both layouts, including their combining accents.
                 return (code >= 48 && code <= 57) || (code >= 65 && code <= 90) ||
                     (code >= 97 && code <= 122) || (code >= 192 && code <= 687) ||
+                    (code >= 0x0300 && code <= 0x052F && code != 0x037E && code != 0x0387) ||
+                    (code >= 0x1D00 && code <= 0x1FFF) || (code >= 0x2C60 && code <= 0x2C7F) ||
+                    (code >= 0xA720 && code <= 0xA7FF) || code == 0xFB01 || code == 0xFB02 ||
                     code == 39 || code == 8217;
             }
             bool IsClosing(float code)
             {
-                return code == 33 || code == 44 || code == 46 || code == 58 || code == 59 || code == 63 ||
+                return code == 33 || code == 44 || code == 46 || code == 0xFF0E || code == 0xFF61 || code == 58 || code == 59 || code == 63 ||
                     code == 41 || code == 93 || code == 12289 || code == 12290 || code == 65281 ||
                     code == 65292 || code == 65306 || code == 65307 || code == 65311 || code == 65289;
             }
@@ -348,16 +408,15 @@ Shader "XRT/Avatar Caption"
                 float2 edge = abs(uv - 0.5) * size - (size * 0.5 - radius);
                 return length(max(edge, 0)) + min(max(edge.x, edge.y), 0) - radius;
             }
-            float2 NaturalPosition(uint index, float2 uv, float2 size)
+            float2 NaturalPosition(uint index, float2 uv, float2 size, uint columns, float codes[128])
             {
                 // All vertices use the same bounded layout; no clock or random motion is involved.
-                float codes[128], advances[128];
+                float advances[128];
                 uint first = 128, last = 0;
                 float ink = 0;
                 [loop] for (uint i = 0; i < 128; i++)
                 {
-                    codes[i] = CodeAt(i);
-                    advances[i] = codes[i] == 0 ? 0 : Lookup(XrtReadCell(i)).y *
+                    advances[i] = codes[i] == 0 ? 0 : Lookup(codes[i]).y *
                         (1 + Variation(codes[i] * .017 + i * 5.31) * .035);
                     if (codes[i] != 0) { first = min(first, i); last = i; ink += advances[i]; }
                 }
@@ -366,7 +425,6 @@ Shader "XRT/Avatar Caption"
                 float spacing = max(_CellAspect, 1.1);
                 float candidate = min(max(_FontSize, 0.00001),
                     sqrt(area.x * area.y / max(ink * spacing * 1.12, 1)));
-                uint columns = (uint)clamp(floor(_Columns + .5), 8, 32);
                 float word = 0, longestWord = 0;
                 [loop] for (uint letter = first; letter <= last; letter++)
                 {
@@ -440,6 +498,119 @@ Shader "XRT/Avatar Caption"
                 glyphPosition += float2(offset, ((row * .5 - targetRow) * spacing + Variation(seed + 23) * .045) * font);
                 return size * .5 + glyphPosition;
             }
+            // The wire is a torus in a tilted frame. Only the pixels of twelve
+            // tightly bounded boxes need an intersection test, even in close-up.
+            static const float LoopRadius = .067;
+            static const float WireRadius = .135;
+            float3x3 BindingFrame()
+            {
+                float3 axis = normalize(float3(1, -.16, -.26));
+                float3 rise = normalize(float3(.16, 1, 0));
+                return float3x3(axis, rise, cross(axis, rise));
+            }
+
+            void WireVertex(inout float4 position, appdata v, inout v2f o)
+            {
+                float3 metric = float3(o.size.x / o.size.y, 1, 1 / o.size.y);
+                float3x3 basis = BindingFrame();
+                o.ring = float3(v.cell.y, v.uv) * float3(.14, 1.14, 1.14);
+                o.glyph.xy = position.xy;
+                position.xyz += mul(o.ring, basis) * LoopRadius / metric;
+                float3 eye = ObjSpaceViewDir(position);
+                if (unity_OrthoParams.w > .5)
+                    eye = mul((float3x3)unity_WorldToObject, UNITY_MATRIX_V[2].xyz);
+                o.eye = mul(basis, eye * metric);
+            }
+
+            float3 PaperTint(float3 srgb)
+            {
+                #ifdef UNITY_COLORSPACE_GAMMA
+                return srgb;
+                #else
+                return GammaToLinearSpace(srgb);
+                #endif
+            }
+
+            float4 Binding(v2f i, out float depth)
+            {
+                float3 ray = -normalize(i.eye);
+                float3 p = i.ring;
+                float dist = 1;
+                [loop] for (int stepIndex = 0; stepIndex < 16; ++stepIndex)
+                {
+                    dist = length(float2(p.x, length(p.yz) - 1)) - WireRadius;
+                    if (dist < .001 || (abs(p.x) > .142 && p.x * ray.x > 0) ||
+                        (dot(p.yz, p.yz) > 1.31 && dot(p.yz, ray.yz) > 0)) break;
+                    p += ray * dist;
+                }
+                clip(.003 - dist);
+
+                float3 metric = float3(i.size.x / i.size.y, 1, 1 / i.size.y);
+                float3x3 basis = BindingFrame();
+                float3 hit = float3(i.glyph.xy,0) + mul(p, basis) * LoopRadius / metric;
+                float4 projected = UnityObjectToClipPos(float4(hit,1));
+                depth = projected.z / projected.w;
+                #if defined(SHADER_API_GLCORE) || defined(SHADER_API_GLES3)
+                    depth = depth * .5 + .5;
+                #endif
+                float3 normal = normalize(p - float3(0, normalize(p.yz)));
+                float3 light = mul(basis, normalize(float3(-.25,.65,-.72)));
+                float diffuse = saturate(.5 + .5 * dot(normal, light));
+                float spec = pow(saturate(dot(normal, normalize(light - ray))), 16);
+                float rim = pow(saturate(1 + dot(normal, ray)), 3);
+                float3 bronze = lerp(float3(.14,.095,.14), float3(.52,.36,.31), diffuse);
+                return float4(PaperTint(bronze + float3(.58,.52,.47) * spec + rim * .12), 1);
+            }
+
+            float4 SketchbookSurface(v2f i)
+            {
+                float part = i.glyph.z;
+                float3 paper = _BackgroundColor.rgb;
+                float3 cloth = _BorderColor.rgb;
+                if (part < -3.5)
+                {
+                    // A dark back cover, a fine shadow seam, and compressed paper edges.
+                    float t = i.uv.y;
+                    float bands = cos(t * 56.54867) * saturate(1 - fwidth(t) * 11);
+                    float3 edge = paper * i.uv.x * (.88 + .12 * bands);
+                    return float4(t > .82 ? cloth * .8 : edge * (1 - .3 * smoothstep(.72,.82,t)), 1);
+                }
+
+                float aspect = i.size.x / i.size.y;
+                float2 p = (i.boardUV - .5) * float2(aspect, 1);
+                float d = RoundedBox(i.boardUV, aspect);
+                float aa = max(fwidth(d), .0001);
+                bool back = part < -2.5;
+                float3 color;
+                if (back)
+                {
+                    // Cloth cover with a foil rule and a small four-point star.
+                    float rim = 1 - smoothstep(.0013, .0013 + aa, abs(d + .033));
+                    float2 q = abs(p) / float2(.053,.073);
+                    float mark = 1 - smoothstep(.95, 1.05, sqrt(q.x) + sqrt(q.y));
+                    color = lerp(cloth * (1 + .22 * p.y), PaperTint(float3(.86,.71,.49)), max(rim * .68, mark));
+                }
+                else
+                {
+                    float border = _BorderWidth > 0 ? smoothstep(-aa, aa, d + _BorderWidth) : 0;
+                    color = lerp(paper * (.987 + .018 * p.y), cloth, border);
+                    color *= 1 - .09 * smoothstep(.365, .5, p.y);
+                }
+
+                // Twelve punched holes and a short soft cast shadow under the loops.
+                float pitch = .94 * aspect / 12;
+                float col = clamp(floor(p.x / pitch), -6, 5) + .5;
+                float2 h = p - float2(col * pitch + (back ? -.0025 : -.017), .430);
+                float dist = length(h);
+                float soft = max(fwidth(dist), .0002);
+                float hole = 1 - smoothstep(.018 - soft, .018 + soft, dist);
+                float2 shadow = (h - float2(.011,.025)) / float2(.018,.050);
+                color *= 1 - .18 * exp2(-dot(shadow, shadow));
+                color = lerp(color, PaperTint(float3(.14,.11,.15)), hole);
+                float alpha = back ? 1 : _BackgroundColor.a;
+                return float4(color * alpha, alpha);
+            }
+
             v2f vert(appdata input)
             {
                 v2f output;
@@ -454,30 +625,55 @@ Shader "XRT/Avatar Caption"
                 output.size = max(float2(length(unity_ObjectToWorld._m00_m10_m20),
                     length(unity_ObjectToWorld._m01_m11_m21)) / reference, 0.00001);
                 float4 position = input.vertex;
-                [branch] if (input.cell.x < 0)
+                bool surface = input.cell.x < 0;
+                uint index = (uint)max(0, input.cell.x);
+                uint columns = (uint)clamp(floor(_Columns + .5), 8, 32);
+                float codes[128];
+                [branch] if (!surface || _HideWhenEmpty > .5)
                 {
-                    // An empty buffer also hides its background, once per board vertex.
-                    float total = XrtByteTotal();
-                    output.visible = lerp(1, step(0.5, total), saturate(_HideWhenEmpty));
+                    // Skip unused slots before loading the caption for a vertex.
+                    [branch] if (surface ? XrtByteTotal() < .5 : CodeAt(index) == 0)
+                    {
+                        output.visible = 0;
+                        return output;
+                    }
+                    bool hasText = ReadCaption(columns, codes);
+                    if (surface ? !hasText : codes[index] == 0)
+                    {
+                        output.visible = 0;
+                        return output;
+                    }
                 }
-                else if (CodeAt((int)input.cell.x) == 0)
+                [branch] if (surface)
                 {
-                    position.xy = 0;
-                    output.visible = 0;
+                    if (input.cell.x < -4.5)
+                        WireVertex(position, input, output);
+                    else if (input.cell.x < -1.5)
+                    {
+                        float radius = min(_CornerRadius, .5 * min(output.size.x / output.size.y, 1));
+                        position.xy += input.uv * radius * output.size.y / output.size;
+                        output.uv = float2(input.cell.y, position.z / .009 + .5);
+                        position.z *= output.size.y / .15;
+                    }
                 }
                 else
                 {
-                    uint index = (uint)input.cell.x;
+                    // Reserve the top strip for the binding in both layout modes.
+                    if (_Sketchbook > .5)
+                    {
+                        position.z *= output.size.y / .15;
+                        output.size.y *= .89;
+                    }
                     [branch] if (_NaturalLayout > .5)
                     {
-                        float3 glyph = Lookup(XrtReadCell(index));
-                        position.xy = NaturalPosition(index, input.uv, output.size) / output.size - .5;
-                        output.glyph.xy = float2(fmod(glyph.x, 128), floor(glyph.x / 128));
+                        float3 glyph = Lookup(codes[index]);
+                        position.xy = NaturalPosition(index, input.uv, output.size, columns, codes) / output.size - .5;
+                        output.glyph.xy = GlyphCell(glyph, index);
                         output.boardUV = position.xy + .5;
+                        if (_Sketchbook > .5) position.y = (position.y + .5) * .89 - .5;
                         output.vertex = UnityObjectToClipPos(position);
                         return output;
                     }
-                    uint columns = (uint)clamp(floor(_Columns + 0.5), 8, 32);
                     float inset = (_Padding + _BorderWidth) * output.size.y;
                     float width = max(output.size.x - 2 * inset, 0.00001);
                     float fontSize = max(_FontSize, 0.00001);
@@ -488,16 +684,16 @@ Shader "XRT/Avatar Caption"
                     [loop] for (uint current = 0; current <= index; current++)
                     {
                         if (current > 0 && current % columns == 0) { pen.x = 0; pen.y += lineHeight; }
-                        float code = CodeAt(current);
+                        float code = codes[current];
                         if (code == 0) continue;
-                        float advance = Lookup(XrtReadCell(current)).y * fontSize;
-                        if (IsWord(code) && (current % columns == 0 || !IsWord(CodeAt(current - 1))))
+                        float advance = Lookup(code).y * fontSize;
+                        if (IsWord(code) && (current % columns == 0 || !IsWord(codes[max((int)current - 1, 0)])))
                         {
                             float wordWidth = advance;
                             [loop] for (uint next = current + 1; next < min(128u, (current / columns + 1) * columns); next++)
                             {
-                                if (!IsWord(CodeAt(next))) break;
-                                wordWidth += Lookup(XrtReadCell(next)).y * fontSize;
+                                if (!IsWord(codes[next])) break;
+                                wordWidth += Lookup(codes[next]).y * fontSize;
                             }
                             if (wordWidth <= width && pen.x > 0 && pen.x + wordWidth > width)
                             { pen.x = 0; pen.y += lineHeight; }
@@ -507,20 +703,81 @@ Shader "XRT/Avatar Caption"
                         if (current == index) break;
                         if (code != 32 || pen.x > 0) pen.x += advance;
                     }
-                    float3 glyph = Lookup(XrtReadCell(index));
+                    float3 glyph = Lookup(codes[index]);
                     float2 glyphPosition = float2(inset + pen.x + (glyph.y * 0.5 + input.uv.x - 0.5) * fontSize,
                         output.size.y - inset - pen.y - lineHeight * 0.5 + (input.uv.y - 0.5) * fontSize);
                     position.xy = glyphPosition / output.size - 0.5;
-                    output.visible = step(0.5, CodeAt(index)) * step(pen.y + lineHeight, output.size.y - 2 * inset + 0.00001);
-                    output.glyph.xy = float2(fmod(glyph.x, 128), floor(glyph.x / 128));
+                    output.visible = step(pen.y + lineHeight, output.size.y - 2 * inset + 0.00001);
+                    output.glyph.xy = GlyphCell(glyph, index);
                 }
                 output.boardUV = position.xy + 0.5;
+                if (_Sketchbook > .5 && input.cell.x >= 0) position.y = (position.y + .5) * .89 - .5;
                 output.vertex = UnityObjectToClipPos(position);
                 return output;
             }
-            fixed4 frag(v2f input) : SV_Target
+            // A wrapped, one-texel padded grain tile lives inside unused atlas
+            // space. Coordinates stay on the lettering in both eyes and poses.
+            float WaxSample(float2 texel)
+            {
+                float2 tile = (3969.0 + frac(texel / 126.0) * 126.0) / 4096.0;
+                return tex2Dlod(_Atlas, float4(tile.x, 1 - tile.y, 0, 0)).r * 2 - 1;
+            }
+
+            float WaxDeposit(float2 uv, float3 glyph, float pixels, inout float distance)
+            {
+                // The shape of a stroke comes from the source outline. Wax
+                // pressure moves the edge gently; paper pores mainly affect ink.
+                [branch] if (pixels <= 15 || distance < .34) return 1;
+                float detail = smoothstep(15, 64, pixels);
+                float2 seed = glyph.xy * float2(49, 71) + glyph.z * float2(23, 53);
+                float pressure = WaxSample(seed + uv * 18);
+                float tooth = WaxSample(seed.yx + uv * 103);
+                float dust = 0;
+                [branch] if (pixels > 72)
+                    dust = WaxSample(seed + uv * 225) * smoothstep(72, 202, pixels);
+                distance += (.023 * pressure + .014 * tooth + .005 * dust) * detail;
+                float pigment = pressure * .24 + tooth * .78 + dust * .63;
+                float pores = smoothstep(.19, .96, -pigment);
+                return lerp(1, saturate(.969 + .070 * pigment - .34 * pores), detail);
+            }
+
+            // Reconstruct a smooth stroke from the 32-pixel distance field
+            // at close range. Four bilinear taps evaluate a cubic B-spline.
+            float StrokeDistance(float2 uv, float2 center, float pixels)
+            {
+                float2 lo = center - 15.5 / 4096, hi = center + 15.5 / 4096;
+                float sdf = tex2Dlod(_Atlas, float4(clamp(uv, lo, hi), 0, 0)).r;
+                [branch] if (pixels <= 52 || sdf < .25 || sdf > .75) return sdf;
+                float2 p = uv * 4096 - .5;
+                float2 f = frac(p), t = 1 - f;
+                float2 a = t * t * t / 6;
+                float2 d = f * f * f / 6;
+                float2 left = a + (4 - 6 * f * f + 3 * f * f * f) / 6;
+                float2 right = 1 - left;
+                float2 base = floor(p) + .5;
+                float2 s = clamp((base - a / left) / 4096, lo, hi);
+                float2 e = clamp((base + 1 + d / right) / 4096, lo, hi);
+                float top = lerp(tex2Dlod(_Atlas, float4(s, 0, 0)).r,
+                    tex2Dlod(_Atlas, float4(e.x, s.y, 0, 0)).r, right.x);
+                float bottom = lerp(tex2Dlod(_Atlas, float4(s.x, e.y, 0, 0)).r,
+                    tex2Dlod(_Atlas, float4(e, 0, 0)).r, right.x);
+                float curve = lerp(top, bottom, right.y);
+                return lerp(sdf, curve, .86 * smoothstep(52, 154, pixels));
+            }
+            fixed4 frag(v2f input
+                #ifdef _XRT_BOOK
+                    , fixed facing : VFACE, out float depth : SV_Depth
+                #endif
+            ) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                #ifdef _XRT_BOOK
+                    clip(input.visible - .5);
+                    clip(facing);
+                    depth = input.vertex.z;
+                    [branch] if (input.glyph.z < -4.5) return Binding(input, depth);
+                    [branch] if (input.glyph.z < -1.5) return SketchbookSurface(input);
+                #endif
                 [branch] if (input.glyph.z < 0)
                 {
                     float distance = RoundedBox(input.boardUV, input.size.x / input.size.y);
@@ -537,14 +794,24 @@ Shader "XRT/Avatar Caption"
                 clip(-RoundedBox(input.boardUV, input.size.x / input.size.y));
                 float2 atlasUV = (input.glyph.xy + float2(input.uv.x, 1 - input.uv.y)) / 128;
                 atlasUV.y = 1 - atlasUV.y;
-                float distance = tex2D(_Atlas, atlasUV).r;
-                float softness = max(fwidth(distance), 1.0 / 255);
+                // Keep bilinear filtering within the selected 32 px cell.
+                float2 center = (input.glyph.xy + .5) / 128;
+                center.y = 1 - center.y;
+                float pixels = rcp(max(max(length(ddx(input.uv)), length(ddy(input.uv))), .0001));
+                float distance = StrokeDistance(atlasUV, center, pixels);
+                float softness = max(fwidth(distance) * 1.12, .024);
+                float wax = WaxDeposit(input.uv, input.glyph, pixels, distance);
                 float coverage = smoothstep(0.5 - softness * 0.5, 0.5 + softness * 0.5, distance);
                 float outline = smoothstep(0.5 - _OutlineWidth - softness * 0.5,
                     0.5 - _OutlineWidth + softness * 0.5, distance) * step(0.0001, _OutlineWidth);
                 float4 text = float4(_Color.rgb * _Color.a, _Color.a) * coverage;
                 float4 edge = float4(_OutlineColor.rgb * _OutlineColor.a, _OutlineColor.a) * outline;
-                return (text + edge * (1 - text.a)) * input.visible;
+                float4 ink = (text + edge * (1 - text.a)) * (input.visible * wax);
+                // Empty parts of overlapping glyph quads must never write depth.
+                #ifdef _XRT_BOOK
+                    clip(ink.a - .001);
+                #endif
+                return ink;
             }
             ENDCG
         }

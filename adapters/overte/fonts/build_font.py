@@ -1,17 +1,30 @@
 #!/usr/bin/env python3
-"""Build Overte's native MTSDF font with msdf-atlas-gen 1.4 and the shared Noto source."""
+"""Build Overte's native MTSDF font with msdf-atlas-gen 1.4 and its pinned Noto source."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import subprocess
-import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools"))
-from build_caption_font import SOURCE, SOURCE_SHA256, repertoire
+SOURCE_SHA256 = "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b"
+SOURCE = "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf"
+
+
+def repertoire():
+    points = set(range(0x20, 0x530)) | {0xFFFD}
+    # These standards provide useful CJK coverage without shipping every Unicode
+    # ideograph. The generated manifest records the exact supported code points.
+    for encoding in ("gb2312", "shift_jis", "euc_kr"):
+        for first in range(256):
+            for second in range(256):
+                try:
+                    text = bytes((first, second)).decode(encoding)
+                    if len(text) == 1:
+                        points.add(ord(text))
+                except UnicodeDecodeError:
+                    pass
+    return points
 
 
 def main():
@@ -54,7 +67,7 @@ def main():
         "codepoints": [f"{point:04X}" for point in actual],
     }
     (output / "font.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
-    shutil.copyfile(ROOT / "presentation/unity/Runtime/Caption/OFL.txt", output / "OFL.txt")
+    # Keep the native font’s own Noto license alongside the resource.
     print(f"{len(actual)} glyphs; {atlas['width']} x {atlas['height']}; {resource.stat().st_size:,} bytes")
 
 
